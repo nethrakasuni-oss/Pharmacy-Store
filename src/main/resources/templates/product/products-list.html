@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Inventory - MediFlow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none; margin: 0;
+        }
+        input[type=number] { -moz-appearance: textfield; }
+        #addToCartModal { transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out; }
+        #addToCartModal > div { transition: transform 0.3s ease-in-out; }
+        .product-card {
+            transition: all 0.3s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08); /* Adjusted hover shadow */
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+<nav class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50">
+    <div class="container mx-auto max-w-7xl px-4 py-3">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-600 rounded-lg p-2.5">
+                    <i class="fas fa-prescription-bottle text-white text-xl"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold text-gray-900">MediFlow</span>
+                    <div class="text-xs text-gray-500">Inventory System</div>
+                </div>
+            </div>
+
+            <div class="flex gap-2 items-center flex-wrap">
+                <a th:href="@{/products/list}" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors rounded-lg border border-gray-300 flex items-center space-x-2">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                <a th:href="@{/pharmacist/orders/pending}"
+                   th:if="${session.loggedInUserRole == 'DOCTOR'}"
+                   class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors rounded-lg flex items-center space-x-2">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span>Approvals</span>
+                </a>
+                <a th:href="@{/products/add}"
+                   th:if="${session.loggedInUserRole == 'PHARMACIST'}"
+                   class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors rounded-lg flex items-center space-x-2">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Add</span>
+                </a>
+                <a th:href="@{/products/list/edit}"
+                   th:if="${session.loggedInUserRole == 'PHARMACIST'}"
+                   class="px-4 py-2 text-sm font-medium text-blue-600 bg-white hover:bg-gray-50 transition-colors rounded-lg border border-gray-300 flex items-center space-x-2">
+                    <i class="fas fa-edit"></i>
+                    <span>Edit</span>
+                </a>
+                <a th:href="@{/orders}" class="relative px-4 py-2 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors rounded-lg border border-gray-300 flex items-center space-x-2">
+                    <i class="fas fa-history"></i>
+                    <span>Orders</span>
+                    <span th:if="${unreadMessageCount != null and unreadMessageCount > 0}"
+                          class="ml-1 bg-red-500 text-white rounded-full h-5 w-5 flex items-center justify-center text-xs font-bold"
+                          th:text="${unreadMessageCount}">
+                    </span>
+                </a>
+                <a th:href="@{/cart}"
+                   class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors">
+                    <i class="fas fa-shopping-cart text-lg"></i>
+                </a>
+                <a th:href="@{/profile/edit}" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors rounded-lg border border-gray-300 flex items-center space-x-2">
+                    <i class="fas fa-user-edit"></i>
+                    <span>Profile</span>
+                </a>
+                <form th:action="@{/logout}" method="post" class="inline">
+                    <input type="hidden" th:name="${_csrf?.parameterName}" th:value="${_csrf?.token}" />
+                    <button type="submit"
+                            class="px-4 py-2 text-sm font-medium text-white bg-red-500 hover:bg-red-600 transition-colors rounded-lg flex items-center space-x-2">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="flex-grow">
+
+    <div class="container mx-auto max-w-7xl px-4 py-8">
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6 border border-gray-200">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 mb-2">Product Inventory</h1>
+                    <p class="text-gray-600 text-sm">Browse products and view details</p> </div>
+                <form th:action="@{/products/list}" method="get" class="w-full lg:w-96">
+                    <div class="relative">
+                        <input type="text" name="keyword" th:value="${keyword}" placeholder="Search products..."
+                               class="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all" />
+                        <button type="submit" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-blue-600 transition-colors">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <div th:if="${keyword != null and not #strings.isEmpty(keyword)}" class="mt-2">
+                        <a th:href="@{/products/list}" class="text-xs text-red-600 hover:text-red-700 font-medium inline-flex items-center">
+                            <i class="fas fa-times-circle mr-1"></i>Clear search
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="messageArea" class="mb-6">
+            <div th:if="${successMessage}" class="bg-blue-50 border border-blue-200 p-4 rounded-lg">
+                <div class="flex items-center"> <i class="fas fa-check-circle mr-3 text-blue-600"></i> <span th:text="${successMessage}" class="font-medium text-blue-800"></span> </div>
+            </div>
+            <div th:if="${errorMessage}" class="bg-red-50 border border-red-200 p-4 rounded-lg">
+                <div class="flex items-center"> <i class="fas fa-exclamation-circle mr-3 text-red-600"></i> <span th:text="${errorMessage}" class="font-medium text-red-800"></span> </div>
+            </div>
+        </div>
+
+        <div th:if="${not #lists.isEmpty(products)}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div th:each="product : ${products}" class="product-card bg-white rounded-lg border border-gray-200 overflow-hidden flex flex-col">
+                <div class="relative h-48 bg-gray-100">
+                    <img th:if="${product.imageUrl != null and not #strings.isEmpty(product.imageUrl)}"
+                         th:src="@{'/products/images/' + ${product.imageUrl}}"
+                         th:alt="${product.name}"
+                         class="w-full h-full object-cover"
+                         onerror="this.onerror=null; this.src='https://via.placeholder.com/400x300/f3f4f6/9ca3af?text=No+Image'">
+                    <div th:unless="${product.imageUrl != null and not #strings.isEmpty(product.imageUrl)}"
+                         class="w-full h-full flex items-center justify-center text-gray-300">
+                        <i class="fas fa-capsules text-5xl"></i>
+                    </div>
+                    <div class="absolute top-3 left-3">
+                        <span th:if="${product.status != null}"
+                              th:text="${product.status.name().replace('_', ' ')}"
+                              th:class="${product.status.name() == 'ACTIVE' ? 'px-2.5 py-1 text-xs font-semibold rounded bg-green-500 text-white' : (product.status.name() == 'OUT_OF_STOCK' ? 'px-2.5 py-1 text-xs font-semibold rounded bg-red-500 text-white' : 'px-2.5 py-1 text-xs font-semibold rounded bg-gray-500 text-white')}">
+                        </span>
+                    </div>
+                </div>
+
+                <div class="p-4 flex flex-col flex-grow">
+                    <h3 class="text-base font-semibold text-gray-900 mb-2 line-clamp-2 min-h-[3rem]" th:text="${product.name}">Product Name</h3>
+                    <p class="text-sm text-gray-600 mb-3 line-clamp-2 flex-grow"
+                       th:text="${product.description != null and not #strings.isEmpty(product.description) ? product.description : 'No description available.'}">Description</p>
+
+                    <div class="mb-4 space-y-2">
+                        <div class="flex items-center justify-between py-2 px-3 bg-blue-50 rounded border border-blue-200">
+                            <span class="text-xs font-medium text-blue-700">Price</span>
+                            <span class="text-base font-bold text-blue-600">LKR <span th:text="${product.price != null ? #numbers.formatDecimal(product.price, 1, 2) : '0.00'}">0.00</span></span>
+                        </div>
+                        <div class="flex items-center justify-between py-2 px-3 bg-gray-50 rounded border border-gray-200">
+                            <span class="text-xs font-medium text-gray-700">In Stock</span>
+                            <span class="text-base font-bold text-gray-900" th:text="${product.quantity != null ? product.quantity : '0'}">0</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto pt-4 border-t border-gray-100 flex gap-2">
+                        <button type="button"
+                                th:data-product-id="${product.productId}"
+                                th:data-product-name="${product.name}"
+                                th:data-max-quantity="${product.quantity != null ? product.quantity : 0}"
+                                class="open-cart-modal-button flex-1 py-2 px-3 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-1.5"
+                                th:disabled="${product.quantity == null or product.quantity <= 0 or product.status.name() != 'ACTIVE'}">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Add</span>
+                        </button>
+                        <a th:href="@{/products/detail/{id}(id=${product.productId})}"
+                           class="flex-1 py-2 px-3 bg-blue-500 text-white text-xs font-semibold rounded-lg hover:bg-blue-600 transition-colors flex items-center justify-center space-x-1.5">
+                            <i class="fas fa-info-circle"></i> <span>Details</span>
+                        </a>
+                    </div>
+
+                    <p th:if="${product.quantity == null or product.quantity <= 0}" class="text-xs text-red-600 mt-2 text-center font-medium">
+                        <i class="fas fa-exclamation-triangle mr-1"></i>Out of Stock
+                    </p>
+                    <p th:if="${product.status != null and product.status.name() != 'ACTIVE' and (product.quantity != null and product.quantity > 0)}" class="text-xs text-red-600 mt-2 text-center font-medium">
+                        <i class="fas fa-ban mr-1"></i>Currently Unavailable
+                    </p>
+
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${keyword != null and not #strings.isEmpty(keyword) and #lists.isEmpty(products)}" class="bg-white rounded-lg shadow-sm p-12 text-center border border-gray-200">
+            <i class="fas fa-search-minus text-5xl text-gray-300 mb-4"></i>
+            <p class="text-xl font-semibold text-gray-700">No results found for "<span th:text="${keyword}" class="font-bold text-blue-600"></span>"</p>
+            <p class="text-gray-500 mt-2">Try adjusting your search or clearing the filter.</p>
+        </div>
+        <div th:if="${(keyword == null or #strings.isEmpty(keyword)) and (products == null or #lists.isEmpty(products))}" class="bg-white rounded-lg shadow-sm p-12 text-center border border-gray-200">
+            <i class="fas fa-box-open text-5xl text-gray-300 mb-4"></i>
+            <p class="text-xl font-semibold text-gray-700">No Products in Inventory</p>
+            <p th:if="${session.loggedInUserRole == 'PHARMACIST'}" class="text-gray-500 mt-2">Use the <span class="font-semibold text-blue-600">Add</span> button to start populating your inventory.</p>
+            <p th:unless="${session.loggedInUserRole == 'PHARMACIST'}" class="text-gray-500 mt-2">The inventory is currently empty.</p>
+        </div>
+
+    </div>
+
+    <div id="addToCartModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-[60] invisible opacity-0">
+        <div class="relative w-full max-w-md">
+            <div class="bg-white rounded-lg shadow-xl p-6 transform scale-95 opacity-0">
+                <div class="flex justify-between items-center mb-5 pb-4 border-b border-gray-200"> <h2 class="text-lg font-semibold text-gray-900">Add to Cart</h2> <button id="closeCartModalButton" class="text-gray-400 hover:text-gray-600 transition-colors"> <i class="fas fa-times text-xl"></i> </button> </div>
+                <div id="cartModalProductName" class="text-sm font-medium text-gray-900 mb-5 p-3 bg-gray-50 rounded border border-gray-200">Product Name</div>
+                <div class="mb-5"> <label for="cartModalQuantity" class="block text-sm font-medium text-gray-700 mb-2">Quantity</label> <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden"> <button id="cartModalDecrementBtn" class="px-4 py-2.5 text-gray-700 hover:bg-gray-100 font-medium transition-colors">−</button> <input type="number" id="cartModalQuantity" name="quantity" value="1" min="1" max="99" class="w-full text-center py-2.5 font-medium border-0 focus:outline-none" /> <button id="cartModalIncrementBtn" class="px-4 py-2.5 text-gray-700 hover:bg-gray-100 font-medium transition-colors">+</button> </div> <p id="cartModalMaxQuantityText" class="text-xs text-gray-600 mt-2"> Max: <span id="cartModalMaxQuantityValue" class="font-medium text-gray-900"></span> units available </p> </div>
+                <input type="hidden" id="cartModalProductId" name="productId" value="" />
+                <div id="cartModalErrorMessage" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 mb-5 rounded-lg text-sm hidden"> <div class="flex items-center"> <i class="fas fa-exclamation-circle mr-2"></i> <span class="font-medium"></span> </div> </div>
+                <div class="flex justify-end gap-3"> <button id="cartModalCancelButton" type="button" class="px-5 py-2.5 bg-white text-gray-700 font-medium rounded-lg hover:bg-gray-100 transition-colors border border-gray-300">Cancel</button>
+                    <button id="cartModalConfirmButton" type="button" class="px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"> <i class="fas fa-check"></i> <span>Add to Cart</span> </button> </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<footer class="bg-white border-t border-gray-200 py-6 mt-12">
+    <div class="container mx-auto px-4 text-center">
+        <div class="flex items-center justify-center space-x-2 mb-2"> <i class="fas fa-prescription-bottle text-blue-600"></i> <span class="text-base font-semibold text-gray-900">MediFlow</span> </div> <p class="text-gray-600 text-sm">© 2025 MediFlow Inventory Management System. All rights reserved.</p> </div>
+</footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Add To Cart Modal JS ---
+        const cartModal = document.getElementById('addToCartModal');
+        if (cartModal) { // Check if the cart modal exists on this page
+            const cartModalContent = cartModal.querySelector('div > div > div'); // Adjust if needed
+            const openCartModalButtons = document.querySelectorAll('.open-cart-modal-button');
+            const closeCartModalButton = cartModal.querySelector('#closeCartModalButton'); // Use specific ID from modal
+            const cancelCartButton = cartModal.querySelector('#cartModalCancelButton'); // Use specific ID from modal
+            const confirmCartButton = cartModal.querySelector('#cartModalConfirmButton'); // Use specific ID from modal
+            const cartQuantityInput = cartModal.querySelector('#cartModalQuantity'); // Use specific ID
+            const cartProductIdInput = cartModal.querySelector('#cartModalProductId'); // Use specific ID
+            const cartProductNameDisplay = cartModal.querySelector('#cartModalProductName'); // Use specific ID
+            const cartDecrementBtn = cartModal.querySelector('#cartModalDecrementBtn'); // Use specific ID
+            const cartIncrementBtn = cartModal.querySelector('#cartModalIncrementBtn'); // Use specific ID
+            const cartMaxQuantityText = cartModal.querySelector('#cartModalMaxQuantityText'); // Use specific ID
+            const cartMaxQuantityValue = cartModal.querySelector('#cartModalMaxQuantityValue'); // Use specific ID
+            const cartModalErrorMessage = cartModal.querySelector('#cartModalErrorMessage'); // Use specific ID
+            const pageMessageArea = document.getElementById('messageArea'); // Shared message area
+
+            let currentCartMaxQuantity = 1;
+
+            const showCartModal = () => {
+                cartModal.classList.remove('invisible', 'opacity-0');
+                cartModalContent.classList.remove('scale-95', 'opacity-0');
+                cartModalContent.classList.add('scale-100', 'opacity-100');
+            };
+
+            const hideCartModal = () => {
+                cartModal.classList.add('opacity-0');
+                cartModalContent.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    cartModal.classList.add('invisible');
+                    if(cartModalErrorMessage) {
+                        cartModalErrorMessage.classList.add('hidden');
+                        cartModalErrorMessage.querySelector('span').textContent = '';
+                    }
+                    if(confirmCartButton) {
+                        confirmCartButton.disabled = false;
+                        confirmCartButton.innerHTML = '<i class="fas fa-check"></i><span>Add to Cart</span>';
+                    }
+                }, 300);
+            };
+
+            // Shared showPageMessage function - updated to use blue for success, red for error
+            const showPageMessage = (message, isError = false) => {
+                pageMessageArea.innerHTML = '';
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `p-4 rounded-lg border ${isError ? 'bg-red-50 border-red-200' : 'bg-blue-50 border-blue-200'}`;
+                alertDiv.innerHTML = `<div class="flex items-center"><i class="fas fa-${isError ? 'exclamation-circle' : 'check-circle'} mr-3 ${isError ? 'text-red-600' : 'text-blue-600'}"></i><span class="font-medium ${isError ? 'text-red-800' : 'text-blue-800'}">${message}</span></div>`;
+                pageMessageArea.appendChild(alertDiv);
+            };
+
+            openCartModalButtons.forEach(button => {
+                button.addEventListener('click', (event) => {
+                    const btn = event.currentTarget;
+                    const productId = btn.dataset.productId;
+                    const productName = btn.dataset.productName;
+                    currentCartMaxQuantity = parseInt(btn.dataset.maxQuantity, 10) || 0;
+
+                    cartProductIdInput.value = productId;
+                    cartProductNameDisplay.textContent = productName;
+                    cartQuantityInput.value = 1;
+                    cartQuantityInput.max = currentCartMaxQuantity;
+                    cartMaxQuantityValue.textContent = currentCartMaxQuantity;
+                    if(cartMaxQuantityText) cartMaxQuantityText.style.display = currentCartMaxQuantity > 0 ? 'block' : 'none';
+
+                    cartDecrementBtn.disabled = (cartQuantityInput.value <= 1);
+                    cartIncrementBtn.disabled = (cartQuantityInput.value >= currentCartMaxQuantity);
+
+                    showCartModal();
+                });
+            });
+
+            if (closeCartModalButton) closeCartModalButton.addEventListener('click', hideCartModal);
+            if (cancelCartButton) cancelCartButton.addEventListener('click', hideCartModal);
+            cartModal.addEventListener('click', (event) => { if (event.target === cartModal) hideCartModal(); });
+
+            if (cartDecrementBtn) cartDecrementBtn.addEventListener('click', () => { /* ... qty logic ... */
+                let currentValue = parseInt(cartQuantityInput.value, 10);
+                if (currentValue > 1) {
+                    cartQuantityInput.value = currentValue - 1;
+                    cartIncrementBtn.disabled = false;
+                    cartDecrementBtn.disabled = (cartQuantityInput.value <= 1);
+                }
+            });
+            if (cartIncrementBtn) cartIncrementBtn.addEventListener('click', () => { /* ... qty logic ... */
+                let currentValue = parseInt(cartQuantityInput.value, 10);
+                if (currentValue < currentCartMaxQuantity) {
+                    cartQuantityInput.value = currentValue + 1;
+                    cartDecrementBtn.disabled = false;
+                    cartIncrementBtn.disabled = (cartQuantityInput.value >= currentCartMaxQuantity);
+                }
+            });
+            if (cartQuantityInput) cartQuantityInput.addEventListener('input', () => { /* ... qty logic ... */
+                let currentValue = parseInt(cartQuantityInput.value, 10);
+                if (isNaN(currentValue) || currentValue < 1) {
+                    cartQuantityInput.value = 1; currentValue = 1;
+                } else if (currentValue > currentCartMaxQuantity) {
+                    cartQuantityInput.value = currentCartMaxQuantity; currentValue = currentCartMaxQuantity;
+                }
+                cartDecrementBtn.disabled = (currentValue <= 1);
+                cartIncrementBtn.disabled = (currentValue >= currentCartMaxQuantity);
+            });
+
+            if (confirmCartButton) confirmCartButton.addEventListener('click', () => {
+                const productId = cartProductIdInput.value;
+                const quantity = parseInt(cartQuantityInput.value, 10);
+
+                // Validation
+                if (isNaN(quantity) || quantity < 1 || quantity > currentCartMaxQuantity) {
+                    cartModalErrorMessage.querySelector('span').textContent = `Qty must be between 1 and ${currentCartMaxQuantity}.`;
+                    cartModalErrorMessage.classList.remove('hidden');
+                    return;
+                }
+                cartModalErrorMessage.classList.add('hidden');
+                confirmCartButton.disabled = true;
+                confirmCartButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Adding...';
+
+                const formData = new FormData();
+                formData.append('productId', productId);
+                formData.append('quantity', quantity);
+
+                // CSRF Handling
+                const csrfTokenInput = document.querySelector('form[action="/logout"] input[name^="_csrf"]');
+                let csrfToken = null; let csrfHeader = null;
+                if (csrfTokenInput) {
+                    csrfToken = csrfTokenInput.value; csrfHeader = csrfTokenInput.name;
+                    formData.append(csrfHeader, csrfToken);
+                }
+                const headers = { 'Accept': 'application/json', ...(csrfToken && { [csrfHeader]: csrfToken }) };
+
+                fetch('/cart/add', { method: 'POST', body: formData, headers: headers })
+                    .then(response => {
+                        if (response.redirected) return { success: true, message: 'Item added successfully!' };
+                        if (!response.ok) return response.text().then(text => { throw new Error(text || `Error ${response.status}`); });
+                        return response.text().then(text => {
+                            try { return JSON.parse(text); }
+                            catch (e) { return { success: true, message: 'Item added successfully!' }; }
+                        });
+                    })
+                    .then(data => {
+                        hideCartModal();
+                        showPageMessage(data.message || 'Item added to cart!', false);
+                        // Dynamic page update (optional but good UX)
+                        const button = document.querySelector(`.open-cart-modal-button[data-product-id="${productId}"]`);
+                        if(button) {
+                            const newMax = currentCartMaxQuantity - quantity;
+                            button.dataset.maxQuantity = newMax;
+                            const card = button.closest('.product-card');
+                            if(card) {
+                                const stockSpan = card.querySelector('span.text-base.font-bold.text-gray-900');
+                                if(stockSpan) stockSpan.textContent = newMax;
+                                if(newMax <= 0) {
+                                    button.disabled = true;
+                                    // Use red for out-of-stock message in JS as well
+                                    let oosMessage = card.querySelector('p.text-xs.text-red-600');
+                                    if(!oosMessage) { /* Create and append OOS message */ }
+                                    oosMessage.style.display = 'block'; // Make sure it's visible
+                                }
+                            }
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Cart Add Error:', error);
+                        cartModalErrorMessage.querySelector('span').textContent = error.message || 'Could not add item.';
+                        cartModalErrorMessage.classList.remove('hidden');
+                        confirmCartButton.disabled = false;
+                        confirmCartButton.innerHTML = '<i class="fas fa-check"></i><span>Add to Cart</span>';
+                    });
+            });
+
+        } // End if(cartModal)
+
+        // --- REMOVED Review Modal and Review Form JS ---
+
+    });
+</script>
+
+</body>
+</html>

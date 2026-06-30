@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Product - MediFlow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+<!-- Navigation -->
+<nav class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50">
+    <div class="container mx-auto max-w-7xl px-4 py-3">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-600 rounded-lg p-2.5">
+                    <i class="fas fa-prescription-bottle text-white text-xl"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold text-gray-900">MediFlow</span>
+                    <div class="text-xs text-gray-500">Inventory System</div>
+                </div>
+            </div>
+
+            <div class="flex gap-2 items-center flex-wrap">
+                <a th:href="@{/products/list}" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors rounded-lg border border-gray-300 flex items-center space-x-2">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                <a th:href="@{/products/add}" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors rounded-lg flex items-center space-x-2">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Add</span>
+                </a>
+                <a th:href="@{/products/list/edit}" class="px-4 py-2 text-sm font-medium text-blue-600 bg-white hover:bg-gray-50 transition-colors rounded-lg border border-gray-300 flex items-center space-x-2">
+                    <i class="fas fa-edit"></i>
+                    <span>Edit</span>
+                </a>
+                <form th:action="@{/logout}" method="post" class="inline">
+                    <input type="hidden" th:name="${_csrf?.parameterName}" th:value="${_csrf?.token}" />
+                    <button type="submit"
+                            class="px-4 py-2 text-sm font-medium text-white bg-red-500 hover:bg-red-600 transition-colors rounded-lg flex items-center space-x-2">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="flex-grow">
+    <div class="container mx-auto max-w-4xl px-4 py-8">
+
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6 border border-gray-200">
+            <div class="flex items-center">
+                <div class="bg-blue-100 rounded-lg p-3 mr-4">
+                    <i class="fas fa-box-open text-blue-600 text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900" th:text="'Edit ' + ${product.name ?: 'Product'}">Edit Product</h1>
+                    <p class="text-gray-600 text-sm mt-1">Update product information and inventory details</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div th:if="${errorMessage}" class="bg-red-50 border border-red-200 p-4 mb-6 rounded-lg">
+            <div class="flex items-center">
+                <i class="fas fa-exclamation-circle text-red-600 text-xl mr-3"></i>
+                <span class="text-red-800 font-medium" th:text="${errorMessage}"></span>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <div class="bg-white rounded-lg shadow-sm overflow-hidden border border-gray-200">
+            <form id="productUpdateForm" th:action="@{/products/update}" th:object="${product}" method="post" enctype="multipart/form-data">
+
+                <input type="hidden" th:field="*{productId}">
+                <input type="hidden" th:name="${_csrf?.parameterName}" th:value="${_csrf?.token}" />
+
+                <div class="p-8 space-y-6">
+
+                    <!-- Product Name -->
+                    <div class="border-b border-gray-200 pb-6">
+                        <label for="name" class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-tag text-blue-600 mr-2"></i>Product Name
+                        </label>
+                        <input type="text" id="name" th:field="*{name}" required
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                    </div>
+
+                    <!-- Description -->
+                    <div class="border-b border-gray-200 pb-6">
+                        <label for="description" class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-align-left text-blue-600 mr-2"></i>Description
+                        </label>
+                        <textarea id="description" th:field="*{description}" rows="4"
+                                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all resize-none"></textarea>
+                    </div>
+
+                    <!-- Price & Quantity -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 border-b border-gray-200 pb-6">
+                        <div>
+                            <label for="price" class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-dollar-sign text-blue-600 mr-2"></i>Price (LKR)
+                            </label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 font-medium">LKR</span>
+                                <input type="number" id="price" th:field="*{price}" step="0.01" min="0" required
+                                       class="w-full pl-14 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="quantity" class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-boxes text-blue-600 mr-2"></i>Quantity
+                            </label>
+                            <input type="number" id="quantity" th:field="*{quantity}" min="0" required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Status -->
+
+                    <!-- Product Image -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-3">
+                            <i class="fas fa-image text-blue-600 mr-2"></i>Product Image
+                        </label>
+
+                        <div class="flex items-center space-x-6 mb-4">
+                            <div class="flex-shrink-0">
+                                <img th:if="${product.imageUrl != null and not #strings.isEmpty(product.imageUrl)}"
+                                     th:src="@{'/products/images/' + ${product.imageUrl}}"
+                                     alt="Current Image"
+                                     class="h-40 w-40 object-cover rounded-lg border-2 border-gray-200 shadow-sm">
+                                <div th:unless="${product.imageUrl != null and not #strings.isEmpty(product.imageUrl)}"
+                                     class="h-40 w-40 rounded-lg bg-gray-100 flex flex-col items-center justify-center text-gray-400 border-2 border-gray-200">
+                                    <i class="fas fa-image text-4xl mb-2"></i>
+                                    <span class="text-sm font-medium">No Image</span>
+                                </div>
+                            </div>
+
+                            <div class="flex-1">
+                                <label for="imageFile" class="block text-sm font-medium text-gray-700 mb-2">
+                                    Upload New Image (Optional)
+                                </label>
+                                <input type="file" id="imageFile" name="imageFile" accept="image/png, image/jpeg, image/gif"
+                                       class="w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 file:cursor-pointer cursor-pointer border border-gray-300 rounded-lg">
+                                <p class="text-xs text-gray-500 mt-2 flex items-center">
+                                    <i class="fas fa-info-circle mr-1"></i>
+                                    Leave blank to keep the current image. Max 5MB.
+                                </p>
+                                <p id="fileNameDisplay" class="text-xs text-blue-700 mt-2 font-medium hidden"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+
+            <!-- Actions -->
+            <div class="bg-gray-50 px-8 py-6 border-t border-gray-200">
+                <div class="flex items-center justify-between">
+                    <a th:href="@{/products/list/edit}" class="text-gray-600 hover:text-gray-800 font-medium flex items-center transition-colors">
+                        <i class="fas fa-arrow-left mr-2"></i>Cancel
+                    </a>
+
+                    <div class="flex items-center gap-3">
+                        <form th:action="@{/products/delete}" method="post" class="inline" onsubmit="return confirm('Are you sure you want to mark this product as DISCONTINUED? It will no longer be available for sale.');">
+                            <input type="hidden" th:name="${_csrf?.parameterName}" th:value="${_csrf?.token}" />
+                            <input type="hidden" name="productId" th:value="${product.productId}" />
+                            <button type="submit" class="bg-red-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-red-700 transition-all shadow-sm flex items-center">
+                                <i class="fas fa-ban mr-2"></i>Discontinue Product
+                            </button>
+                        </form>
+
+                        <button type="submit" form="productUpdateForm"
+                                class="bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg hover:bg-blue-700 transition-all shadow-sm flex items-center">
+                            <i class="fas fa-save mr-2"></i>Update Product
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Footer -->
+<footer class="bg-white border-t border-gray-200 py-6 mt-12">
+    <div class="container mx-auto px-4 text-center">
+        <div class="flex items-center justify-center space-x-2 mb-2">
+            <i class="fas fa-prescription-bottle text-blue-600"></i>
+            <span class="text-base font-semibold text-gray-900">MediFlow</span>
+        </div>
+        <p class="text-gray-600 text-sm">© 2025 MediFlow Inventory Management System. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+    // Show selected file name
+    const imageFileInput = document.getElementById('imageFile');
+    const fileNameDisplay = document.getElementById('fileNameDisplay');
+    if(imageFileInput && fileNameDisplay) {
+        imageFileInput.addEventListener('change', function(e) {
+            const fileName = e.target.files[0]?.name;
+            if (fileName) {
+                fileNameDisplay.textContent = 'Selected: ' + fileName;
+                fileNameDisplay.classList.remove('hidden');
+            } else {
+                fileNameDisplay.textContent = '';
+                fileNameDisplay.classList.add('hidden');
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

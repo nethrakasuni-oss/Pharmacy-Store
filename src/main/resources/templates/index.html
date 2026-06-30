@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to MediFlow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .btn-hover {
+            transition: all 0.3s ease;
+        }
+        .btn-hover:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="bg-white">
+
+<!-- Navigation Bar -->
+<nav class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50">
+    <div class="container mx-auto max-w-7xl px-4 py-3">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-600 rounded-lg p-2.5">
+                    <i class="fas fa-prescription-bottle text-white text-xl"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold text-gray-900">MediFlow</span>
+
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <a th:href="@{/login}" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors rounded-lg border border-gray-300 flex items-center space-x-2">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>Login</span>
+                </a>
+                <a th:href="@{/register}" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors rounded-lg flex items-center space-x-2">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Register</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<div class="min-h-screen flex items-center justify-center bg-white">
+    <div class="container mx-auto max-w-4xl px-4 py-20">
+        <div class="text-center">
+            <!-- Logo -->
+            <div class="flex items-center justify-center gap-4 mb-8">
+                <div class="bg-blue-600 text-white w-24 h-24 rounded-2xl flex items-center justify-center shadow-lg">
+                    <i class="fas fa-prescription-bottle text-5xl"></i>
+                </div>
+            </div>
+
+            <!-- Main Heading -->
+            <h1 class="text-6xl md:text-7xl font-extrabold text-gray-900 mb-6">
+                Medi<span class="text-blue-600">Flow</span>
+            </h1>
+
+            <!-- Tagline -->
+            <p class="text-2xl text-gray-600 mb-16 font-medium">
+                Your trusted partner in health and wellness.
+            </p>
+
+            <!-- CTA Buttons -->
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a th:href="@{/login}" class="btn-hover px-10 py-4 bg-blue-600 text-white font-bold text-lg rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 inline-flex items-center justify-center gap-3">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>Login</span>
+                </a>
+                <a th:href="@{/register}" class="btn-hover px-10 py-4 bg-white text-gray-800 font-bold text-lg rounded-lg shadow-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 inline-flex items-center justify-center gap-3 border-2 border-gray-300">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Register</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-white border-t border-gray-200 py-6">
+    <div class="container mx-auto px-4 text-center">
+        <div class="flex items-center justify-center space-x-2 mb-2">
+            <i class="fas fa-prescription-bottle text-blue-600"></i>
+            <span class="text-base font-semibold text-gray-900">MediFlow</span>
+        </div>
+        <p class="text-gray-600 text-sm">© 2025 MediFlow Inventory Management System. All rights reserved.</p>
+    </div>
+</footer>
+
+</body>
+</html>

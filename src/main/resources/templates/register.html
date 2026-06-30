@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - MediFlow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-sky-50 min-h-screen flex items-center justify-center p-4">
+<div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
+    <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full mb-4">
+            <i class="fas fa-user-plus text-white text-2xl"></i>
+        </div>
+        <h1 class="text-3xl font-bold text-gray-800">Create Account</h1>
+        <p class="text-gray-600 mt-2">Join our MediFlow community</p>
+    </div>
+
+    <div th:if="${registrationError}"
+         class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg relative mb-6"
+         role="alert">
+        <strong class="font-bold">Registration Failed!</strong>
+        <span class="block sm:inline" th:text="${registrationError}"></span>
+    </div>
+
+    <form id="registrationForm" th:action="@{/register}" th:object="${user}" method="post" class="space-y-5">
+
+        <div>
+            <label for="username" class="block text-sm font-semibold text-gray-700 mb-2">Username</label>
+            <input type="text"
+                   id="username"
+                   th:field="*{username}"
+                   maxlength="10"
+                   required
+                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none transition-colors"
+                   placeholder="Enter username (max 10 chars)">
+            <p th:if="${#fields.hasErrors('username')}"
+               th:errors="*{username}"
+               class="text-red-500 text-sm mt-1"></p>
+        </div>
+
+        <div>
+            <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
+            <input type="email"
+                   id="email"
+                   th:field="*{email}"
+                   required
+                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none transition-colors"
+                   placeholder="your.email@example.com">
+            <p th:if="${#fields.hasErrors('email')}"
+               th:errors="*{email}"
+               class="text-red-500 text-sm mt-1"></p>
+        </div>
+
+        <div>
+            <label for="firstName" class="block text-sm font-semibold text-gray-700 mb-2">First Name</label>
+            <input type="text"
+                   id="firstName"
+                   th:field="*{firstName}"
+                   required
+                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none transition-colors"
+                   placeholder="John">
+            <p th:if="${#fields.hasErrors('firstName')}"
+               th:errors="*{firstName}"
+               class="text-red-500 text-sm mt-1"></p>
+        </div>
+
+        <div>
+            <label for="lastName" class="block text-sm font-semibold text-gray-700 mb-2">Last Name</label>
+            <input type="text"
+                   id="lastName"
+                   th:field="*{lastName}"
+                   required
+                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none transition-colors"
+                   placeholder="Doe">
+            <p th:if="${#fields.hasErrors('lastName')}"
+               th:errors="*{lastName}"
+               class="text-red-500 text-sm mt-1"></p>
+        </div>
+
+        <div>
+            <label for="password" class="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+            <input type="password"
+                   id="password"
+                   th:field="*{password}"
+                   required
+                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none transition-colors"
+                   placeholder="Enter secure password">
+            <p th:if="${#fields.hasErrors('password')}"
+               th:errors="*{password}"
+               class="text-red-500 text-sm mt-1"></p>
+            <p id="passwordError" class="text-red-500 text-sm mt-1"></p>
+        </div>
+
+        <div>
+            <label for="confirmPassword" class="block text-sm font-semibold text-gray-700 mb-2">Confirm Password</label>
+            <input type="password"
+                   id="confirmPassword"
+                   required
+                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none transition-colors"
+                   placeholder="Re-enter your password">
+            <p id="confirmPasswordError" class="text-red-500 text-sm mt-1"></p>
+        </div>
+
+        <input type="hidden" th:field="*{role}" th:value="CUSTOMER">
+
+        <button type="submit"
+                class="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl mt-6 flex items-center justify-center gap-2">
+            <i class="fas fa-user-plus"></i>
+            Create Account
+        </button>
+
+        <div class="text-center mt-6">
+            <p class="text-gray-600">
+                Already have an account?
+                <a th:href="@{/login}" class="text-blue-500 hover:text-blue-600 font-semibold">Sign in</a>
+            </p>
+        </div>
+    </form>
+</div>
+
+<script>
+    const form = document.getElementById('registrationForm');
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirmPassword');
+    const passwordError = document.getElementById('passwordError');
+    const confirmPasswordError = document.getElementById('confirmPasswordError');
+
+    // Helper function to validate passwords and update error messages
+    function validatePasswords() {
+        passwordError.textContent = '';
+        confirmPasswordError.textContent = '';
+        let isValid = true;
+
+        const passwordValue = passwordInput.value;
+        const confirmValue = confirmPasswordInput.value;
+
+        // 1. Password minimum length check
+        if (passwordValue.length < 8) {
+            passwordError.textContent = 'Password must be at least 8 characters long.';
+            isValid = false;
+        }
+
+        // 2. Password match check
+        if (passwordValue !== confirmValue) {
+            confirmPasswordError.textContent = 'Passwords do not match.';
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+    // Attach validation listeners for better user experience
+    passwordInput.addEventListener('input', validatePasswords);
+    confirmPasswordInput.addEventListener('input', validatePasswords);
+
+
+    form.addEventListener('submit', function(e) {
+        // Run the custom validation first
+        const isCustomValid = validatePasswords();
+
+        // Check built-in HTML5 validation (required fields)
+        const isHTMLValid = form.checkValidity();
+
+        if (!isCustomValid || !isHTMLValid) {
+            e.preventDefault(); // Stop form submission
+
+            // Re-run validatePasswords to display messages on submit if needed
+            validatePasswords();
+
+            // Focus on the first element that failed validation
+            if (!isCustomValid) {
+                if (passwordError.textContent) {
+                    passwordInput.focus();
+                } else if (confirmPasswordError.textContent) {
+                    confirmPasswordInput.focus();
+                }
+            } else {
+                // If custom JS passed, but HTML5 validation failed
+                const firstInvalid = form.querySelector(':invalid');
+                if (firstInvalid) {
+                    firstInvalid.focus();
+                }
+            }
+
+            // Optional: Provide a general alert
+            alert('Please correct the errors before creating the account.');
+        }
+        // If everything is valid, the form proceeds with submission normally
+    });
+</script>
+
+</body>
+</html>

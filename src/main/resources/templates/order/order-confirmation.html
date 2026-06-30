@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmation - PharmaCare</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center">
+
+<div class="max-w-2xl w-full bg-white p-8 rounded-2xl shadow-lg border border-gray-200 text-center">
+    <div class="mx-auto bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+        <i class="fas fa-check-circle text-4xl text-green-600"></i>
+    </div>
+
+    <h1 class="text-3xl font-bold text-gray-800 mb-2">Order Placed Successfully!</h1>
+    <p class="text-gray-600 mb-6">Thank you for your purchase. Your order is now being processed.</p>
+
+    <!-- Messages -->
+    <div th:if="${successMessage}" class="p-4 mb-6 rounded-xl bg-blue-50 border-l-4 border-blue-600 text-blue-800 text-left flex items-start gap-3">
+        <i class="fas fa-info-circle text-blue-600 mt-0.5"></i>
+        <span th:text="${successMessage}"></span>
+    </div>
+
+    <div class="text-left border-t border-b border-gray-200 py-4 my-6">
+        <h2 class="font-semibold text-gray-700">Order ID: #<span th:text="${order.id}"></span></h2>
+        <p class="text-sm text-gray-500">Date: <span th:text="${#temporals.format(order.orderDate, 'dd-MMM-yyyy HH:mm')}"></span></p>
+    </div>
+
+    <div class="text-left mb-6">
+        <h3 class="font-semibold text-gray-700 mb-2">Order Summary</h3>
+        <div th:each="item : ${order.items}" class="flex justify-between items-center text-sm py-1">
+            <span th:text="${item.product.name} + ' (x' + ${item.quantity} + ')'" class="text-gray-600"></span>
+            <!-- Corrected line below -->
+            <span th:text="${#numbers.formatDecimal(item.product.price * item.quantity, 1, 2)} + ' LKR'" class="font-medium text-gray-800"></span>
+        </div>
+        <div class="flex justify-between items-center font-bold text-lg border-t pt-2 mt-2">
+            <span>Total</span>
+            <span th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2)} + ' LKR'"></span>
+        </div>
+    </div>
+
+    <div class="flex gap-4">
+        <a th:href="@{/products/list}" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-3 px-4 rounded-lg transition text-center">
+            <i class="fas fa-shopping-bag mr-2"></i>Continue Shopping
+        </a>
+        <a th:href="@{/orders}" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition text-center">
+            <i class="fas fa-history mr-2"></i>View Order History
+        </a>
+    </div>
+</div>
+
+</body>
+</html>
